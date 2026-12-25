@@ -9,6 +9,7 @@
 <meta name="color-scheme" content="light dark">
 <script>
   document.documentElement.setAttribute('data-theme', window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-world', '1');      /* the pixel world will run and show the name */
 </script>
 <style>
   /* page and card of the day view have the colours of the two house walls in the first scene, wall2 and wall in DAY further down */
@@ -33,11 +34,13 @@
   .wrap { max-width: 900px; margin: 0 auto; padding: 0 20px; }
   .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding: 14px 0 8px; flex-wrap: wrap; }
   h1 { font: 700 2rem/1.1 var(--head); margin: 0 0 2px; }
+  /* The pixel world shows the name, so the heading is not drawn a second time. It stays in the page for screen readers and
+     search engines, and it is drawn in the plain list and when scripts are off, because then there is no pixel world */
+  [data-world="1"]:not([data-plain="1"]) .top h1 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* the photo stands left of the name and the intro, on phones left of the name and the buttons */
   .me { float: left; width: 144px; height: 180px; margin: 18px 24px 10px 0; border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); background: #9aa4ad; object-fit: cover; }
-  .intro { display: flow-root; max-width: 46rem; padding: 0 0 10px; }
+  .intro { display: flow-root; max-width: 46rem; padding: 0 0 10px; font-size: 1.12rem; }
   .intro p { margin: 0 0 8px; }
-  .intro p:first-child { font-size: 1.12rem; }
   .proj .lede { font-size: 1.05rem; margin: 0 0 8px; }
   .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 4px; padding: 0; }
   .tags li { font: 700 .86rem/1 var(--head); color: #1b2028; background: #9fd3ee; padding: 7px 10px; }
@@ -168,7 +171,7 @@
 
 <main>
 <div class="intro">
-  <p>I am Abhishek Singh, a researcher in Earth observation and machine learning in Berlin.</p>
+  <p>I am a researcher in Earth observation and machine learning in Berlin.</p>
   <p>I work on how pictures of the Earth from satellites, planes and drones can help solve problems
   in many fields of science. I want this data to make the world better and healthier at a time when
   AI moves fast and people's lives are changing.</p>
@@ -205,15 +208,15 @@
 
   <article class="proj" id="p1"><div class="card"><p class="no"><span class="gcp"></span>Signpost 1</p>
     <h3><a href="https://github.com/saverin0/sar-transfer-glaciers">Do optical foundation models transfer to SAR?</a></h3>
-    <p class="lede">A model that learned from ordinary photos can find where a glacier ends in satellite radar pictures. A small add-on does as well as a much bigger model trained from scratch.</p>
+    <p class="lede">A model that learned from ordinary photos can find where a glacier ends in satellite radar pictures. A small add-on gets as close to the real front as a much bigger model trained from scratch. It misses a few more fronts.</p>
     <p>Glacier calving-front delineation on the CaFFe benchmark with frozen encoders. They are
     satellite-pretrained DINOv3, photo-pretrained DINOv3, C-RADIOv4-H and two SAR-pretrained encoders.
     Only small probes and heads are trained on top. A U-Net trained from scratch is the reference.</p>
     <ul class="stats">
       <li>A <b>0.57M</b>-parameter decoder on frozen C-RADIO features matches the <b>7.8M</b>-parameter U-Net on front error with <b>979 &plusmn; 31 m</b> vs <b>979 m</b> on the two test glaciers</li>
       <li>Per glacier it is <b>1,067</b> vs <b>1,080 m</b> on Columbia and <b>464</b> vs <b>474 m</b> on Mapple. The decoder misses <b>7&ndash;9</b> of 122 fronts per seed and the U-Net <b>3</b></li>
-      <li>Zones as 3-class patch mIoU on test from a linear probe reach <b>0.610</b> on frozen photo DINOv3 and <b>0.602</b> on C-RADIO. The U-Net reaches <b>0.594</b></li>
-      <li>Photo-pretrained encoders beat the two SAR-pretrained ones we tried by <b>0.22&ndash;0.25</b> mIoU. Satellite pretraining gave no clear advantage over photo pretraining</li>
+      <li>For the three zones a linear probe scores like the U-Net on the test glaciers. The patch mIoU is <b>0.610</b> on frozen photo DINOv3, <b>0.602</b> on C-RADIO and <b>0.594</b> for the U-Net</li>
+      <li>Photo-pretrained encoders beat the two SAR-pretrained ones I tried by <b>0.22&ndash;0.25</b> mIoU. Satellite pretraining gave no clear advantage over photo pretraining</li>
       <li>Linear probes alone draw no front on <b>30&ndash;57%</b> of test images. Fronts need a learned head</li>
     </ul>
     <figure>
@@ -253,7 +256,7 @@
   <article class="proj" id="p3"><div class="card"><p class="no"><span class="gcp"></span>Signpost 3</p>
     <h3><a href="https://github.com/saverin0/sar-transfer-distillation">Can a radar student learn from frozen teachers?</a></h3>
     <p class="lede">Can a small model learn to read radar pictures by copying several large models at once? It got close but did not reach the best large one. A teacher that reads radar itself helped.</p>
-    <p>Part four of the SAR study. A C-RADIO-style ViT-B student is distilled from four frozen
+    <p>A later part of the SAR study. A C-RADIO-style ViT-B student is distilled from four frozen
     teachers. They are SigLIP2, satellite DINOv3, PE-Spatial and TerraFM-B reading Sentinel-1. The student is
     then scored with frozen features on the four radar datasets of part two. Every rule was fixed before a score was seen.</p>
     <ul class="stats">
@@ -301,7 +304,7 @@
   </div></article>
   <article class="proj" id="p5"><div class="card"><p class="no"><span class="gcp"></span>Signpost 5</p>
     <h3><a href="https://github.com/saverin0/vggt-omega-drone-lidar">Can VGGT-&Omega; replace photogrammetry on drone images?</a></h3>
-    <p class="lede">Can that 3D model replace the slow classic way of making 3D maps from drone pictures? It is far faster but less exact. A mix of both beats the model alone in a fraction of the classic method's time.</p>
+    <p class="lede">Can the 3D model of project 4 replace the slow classic way of making 3D maps from drone pictures? It is far faster but less exact. A mix of both beats the model alone in a fraction of the classic method's time.</p>
     <p>The released VGGT-&Omega; checkpoint on straight-down drone images from two UAVScenes flights
     80 to 130&nbsp;m up. It is scored against the drone's own LiDAR and solved poses. It is compared with a flat plane
     fitted to the LiDAR itself and with COLMAP. A hybrid of the model and COLMAP is tested too. The success bars were
@@ -326,7 +329,7 @@
     <h3><a href="https://github.com/saverin0/uav-lidar-vs-satellite">Drone LiDAR against satellite products</a></h3>
     <p class="lede">How good are free satellite maps of height and land cover? I built a detailed map from a drone's laser scanner and checked the satellite products against it.</p>
     <p>Raw drone sensor logs of two MARS-LVIG flights in Armenia over a river valley and a small town.
-    They are turned into DSM, DTM, nDSM and land cover at 0.5&nbsp;m with our own ROS&nbsp;2 readers, gyro-aided
+    They are turned into DSM, DTM, nDSM and land cover at 0.5&nbsp;m with my own ROS&nbsp;2 readers, gyro-aided
     poses and a ground filter written in numpy. The results are compared with Copernicus GLO-30, ESA WorldCover,
     a global canopy height map, Sentinel-2 and OpenStreetMap.</p>
     <ul class="stats">
@@ -384,7 +387,7 @@
     <ul class="stats">
       <li>Locked test domain of <b>2,607</b> patches from 43 mosaics with <b>12,456</b> annotated animals</li>
       <li>The two best models tie threshold-free with average precision <b>0.978</b> vs <b>0.977</b>. The paired difference is <b>+0.001</b> [&minus;0.004, +0.008] over 2,000 resamples</li>
-      <li>The gap at the fixed setting is an operating-point effect. One model holds F1 above <b>0.95</b> for any relative cut from 0.15 to 0.55 and the other only from 0.35 to 0.60</li>
+      <li>At the fixed setting one of the two scores higher. That gap is an operating-point effect. One model holds F1 above <b>0.95</b> for any relative cut from 0.15 to 0.55 and the other only from 0.35 to 0.60</li>
       <li>A 16 px border band is <b>12%</b> of the area but holds <b>53%</b> of the errors. At full resolution most are real caribou the patch&rsquo;s ground truth does not list</li>
       <li>The two remaining models trail clearly with average precision <b>0.927</b> and <b>0.919</b></li>
     </ul>
@@ -416,7 +419,7 @@
       <li><b>96</b> NUTS-3 regions from March to June in <b>2017&ndash;2024</b></li>
       <li><b>1.13 TB</b> of input imagery in 4,768 GeoTIFFs across 29 MGRS tiles per month</li>
       <li><b>1.64 billion</b> winter wheat pixels at 10 m processed in <b>5.5 h</b> on one A100</li>
-      <li>Over <b>151,793</b> OCO-2 footprints solar-induced fluorescence tracks NIRv (<b>r = 0.54</b>) better than NDVI (<b>r = 0.42</b>)</li>
+      <li>Across <b>151,793</b> OCO-2 footprints solar-induced fluorescence follows NIRv (<b>r = 0.54</b>) more closely than NDVI (<b>r = 0.42</b>)</li>
     </ul>
     <figure>
       <a href="https://github.com/saverin0/bavaria-wheat-sentinel2-oco2/blob/main/notebooks/02_wheat_ndvi_nirv_pipeline.ipynb">
@@ -763,7 +766,7 @@
         R(gx + 1, G - 5, 14, 5, 'white'); R(gx + 3, G - 6, 10, 1, 'white'); R(gx + 2, G - 1, 12, 1, 'iceSh');
       }
     } },
-    { name: 'Hackathons, a pipeline in numbered stages', ground: ['steel', 'road'], draw: function (x) {
+    { name: 'Hackathons and other work', ground: ['steel', 'road'], draw: function (x) {
       var i, bx;
       for (i = 0; i < 4; i++) {
         bx = x + 52 + i * 44;
@@ -816,7 +819,13 @@
   function resize() {
     var w = stage.getBoundingClientRect().width;
     if (!w) { LW = 0; return; }
-    var px = Math.max(1, Math.min(Math.floor(window.innerHeight * 0.38 / LH), Math.floor(w / 160)));
+    /* How many dots of the page one pixel of the world gets. It follows the size of the display, which a zoom does not change,
+       so the world gets smaller together with the text when a visitor zooms out. Before, it followed the height of the window
+       and grew back at every zoom step. Two limits stay. The world never takes more than 42 percent of the window height,
+       because it stays on top while reading. And at least 160 of its pixels are in view, the width the name needs */
+    var want = Math.max(2, Math.min(8, Math.round(screen.height / 260)));
+    var fit = Math.min(Math.floor(window.innerHeight * 0.42 / LH), Math.floor(w / 160));
+    var px = Math.max(1, Math.min(want, fit), Math.ceil(w / WORLD));
     LW = Math.ceil(w / px);
     cv.width = LW; cv.height = LH;
     cv.style.width = LW * px + 'px'; cv.style.height = LH * px + 'px';
