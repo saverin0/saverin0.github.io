@@ -79,6 +79,8 @@
   .proj h3 { font: 700 1.3rem/1.25 var(--head); margin: 0 0 8px; }
   .proj h3 a { color: var(--ink); }
   .proj p { margin: 0 0 10px; }
+  /* the plain sentences end here, what follows is for a reader who wants the method and the proof */
+  .proj h4 { font: 700 .86rem/1 var(--head); color: var(--soft); margin: 14px 0 6px; }
   .proj .entry { font-size: 1.08rem; margin: 16px 0 4px; }
   .card > p:last-child { margin-bottom: 0; }
   .stats { list-style: none; margin: 10px 0 0; padding: 0; }
@@ -208,7 +210,8 @@
 
   <article class="proj" id="p1"><div class="card"><p class="no"><span class="gcp"></span>Signpost 1</p>
     <h3><a href="https://github.com/saverin0/sar-transfer-glaciers">Do optical foundation models transfer to SAR?</a></h3>
-    <p class="lede">A model that learned from ordinary photos can find where a glacier ends in satellite radar pictures. A small add-on gets as close to the real front as a much bigger model trained from scratch. It misses a few more fronts.</p>
+    <p class="lede">Can an AI model that only ever saw ordinary photos find where a glacier ends in radar pictures from space? Yes. With a small add-on it gets as close to the real front as a much bigger model trained for the job. It misses a few more fronts.</p>
+    <h4>Method and numbers</h4>
     <p>Glacier calving-front delineation on the CaFFe benchmark with frozen encoders. They are
     satellite-pretrained DINOv3, photo-pretrained DINOv3, C-RADIOv4-H and two SAR-pretrained encoders.
     Only small probes and heads are trained on top. A U-Net trained from scratch is the reference.</p>
@@ -231,7 +234,8 @@
   </div></article>
   <article class="proj" id="p2"><div class="card"><p class="no"><span class="gcp"></span>Signpost 2</p>
     <h3><a href="https://github.com/saverin0/sar-transfer-domains">Do frozen encoders transfer to radar images outside glaciers?</a></h3>
-    <p class="lede">The same idea on four other radar tasks. They are lakes, snow, forest types and mountain glaciers. Here the model that learned from satellite pictures came out ahead every time.</p>
+    <p class="lede">Can ready-made AI models also read radar pictures of lakes, snow, forests and mountain glaciers? They are a cheap first try and not a replacement for a model built for the task. The one that learned from satellite pictures was ahead every time.</p>
+    <h4>Method and numbers</h4>
     <p>Part two of the SAR study. The same frozen pipeline with nothing tuned per dataset runs on four
     Sentinel-1 datasets. They are glacial lakes, snow, forest types and alpine glaciers. The
     satellite-pretrained DINOv3 and C-RADIOv4-H stay frozen. Only a linear probe and a small decoder are trained.</p>
@@ -256,6 +260,7 @@
   <article class="proj" id="p3"><div class="card"><p class="no"><span class="gcp"></span>Signpost 3</p>
     <h3><a href="https://github.com/saverin0/sar-transfer-distillation">Can a radar student learn from frozen teachers?</a></h3>
     <p class="lede">Can a small model learn to read radar pictures by copying several large models at once? It got close but did not reach the best large one. A teacher that reads radar itself helped.</p>
+    <h4>Method and numbers</h4>
     <p>A later part of the SAR study. A C-RADIO-style ViT-B student is distilled from four frozen
     teachers. They are SigLIP2, satellite DINOv3, PE-Spatial and TerraFM-B reading Sentinel-1. The student is
     then scored with frozen features on the four radar datasets of part two. Every rule was fixed before a score was seen.</p>
@@ -279,7 +284,8 @@
   </div></article>
   <article class="proj" id="p4"><div class="card"><p class="no"><span class="gcp"></span>Signpost 4</p>
     <h3><a href="https://github.com/saverin0/vggt-omega-aura-benchmark">Where VGGT-&Omega; fails on real driving data</a></h3>
-    <p class="lede">A test of a model that builds 3D scenes from camera pictures. The test uses real driving data the model had never seen. It goes wrong mostly on moving cars, people and thin objects and in rain at night.</p>
+    <p class="lede">Where does a new AI model that builds 3D scenes from camera pictures go wrong? I tested it on real driving data it had never seen. In daylight it is good. It goes wrong mostly on thin objects, people and moving cars, and in rain at dusk and at night.</p>
+    <h4>Method and numbers</h4>
     <p>A stratified failure analysis of the released VGGT-&Omega; 3D reconstruction checkpoint on
     FZI-AURA. This dataset was published after the model and is therefore outside its training data. Error is
     broken down by weather, lighting and object motion instead of averaged. Predictions were written
@@ -305,6 +311,7 @@
   <article class="proj" id="p5"><div class="card"><p class="no"><span class="gcp"></span>Signpost 5</p>
     <h3><a href="https://github.com/saverin0/vggt-omega-drone-lidar">Can VGGT-&Omega; replace photogrammetry on drone images?</a></h3>
     <p class="lede">Can the 3D model of project 4 replace the slow classic way of making 3D maps from drone pictures? It is far faster but less exact. A mix of both beats the model alone in a fraction of the classic method's time.</p>
+    <h4>Method and numbers</h4>
     <p>The released VGGT-&Omega; checkpoint on straight-down drone images from two UAVScenes flights
     80 to 130&nbsp;m up. It is scored against the drone's own LiDAR and solved poses. It is compared with a flat plane
     fitted to the LiDAR itself and with COLMAP. A hybrid of the model and COLMAP is tested too. The success bars were
@@ -327,7 +334,8 @@
   </div></article>
   <article class="proj" id="p6"><div class="card"><p class="no"><span class="gcp"></span>Signpost 6</p>
     <h3><a href="https://github.com/saverin0/uav-lidar-vs-satellite">Drone LiDAR against satellite products</a></h3>
-    <p class="lede">How good are free satellite maps of height and land cover? I built a detailed map from a drone's laser scanner and checked the satellite products against it.</p>
+    <p class="lede">How good are the free satellite maps of height and land cover? I built a detailed map from a drone's laser scanner and checked them against it. On open ground the height map is off by less than a metre. Trees and gardens are where the free maps go wrong.</p>
+    <h4>Method and numbers</h4>
     <p>Raw drone sensor logs of two MARS-LVIG flights in Armenia over a river valley and a small town.
     They are turned into DSM, DTM, nDSM and land cover at 0.5&nbsp;m with my own ROS&nbsp;2 readers, gyro-aided
     poses and a ground filter written in numpy. The results are compared with Copernicus GLO-30, ESA WorldCover,
@@ -353,7 +361,8 @@
   </div></article>
   <article class="proj" id="p7"><div class="card"><p class="no"><span class="gcp"></span>Signpost 7</p>
     <h3><a href="https://github.com/saverin0/Change-Detection-Using-Dinov3">Change detection with frozen DINOv3 features</a></h3>
-    <p class="lede">Finding new buildings by comparing two satellite pictures of the same place from different times. A very small add-on on a ready-made model was enough.</p>
+    <p class="lede">Can a ready-made AI model find new buildings between two satellite pictures of the same place? On clear before and after pictures a very small add-on was enough. Changes from month to month stay hard.</p>
+    <h4>Method and numbers</h4>
     <p>Building change detection on frozen satellite-pretrained DINOv3 embeddings over SpaceNet-7
     monthly imagery and LEVIR-CD. Decoder designs are compared on identical features.</p>
     <ul class="stats">
@@ -380,7 +389,8 @@
   </div></article>
   <article class="proj" id="p8"><div class="card"><p class="no"><span class="gcp"></span>Signpost 8</p>
     <h3><a href="https://github.com/saverin0/owl-caribou-overhead">Overhead caribou detectors across herds and years</a></h3>
-    <p class="lede">Finding caribou in pictures taken from a plane. I tested four ready-made animal detectors on a new herd and a new year and looked at where they miss animals.</p>
+    <p class="lede">Do ready-made animal detectors still find caribou in a new herd and a new year? I tested four on pictures taken from a plane. The two best are equally good. Half of one detector's errors sit at the picture edge, and most of those are real animals the answer key does not list.</p>
+    <h4>Method and numbers</h4>
     <p>Cross-herd and cross-year evaluation of four overhead detection models (one caribou-specific) on
     aerial survey imagery of the Central Arctic Herd in Alaska from 2022 after development on the Porcupine
     Herd from 2017. With error bars from resampled mosaics, a failure analysis and a threshold sweep.</p>
@@ -411,7 +421,8 @@
   </div></article>
   <article class="proj" id="p9"><div class="card"><p class="no"><span class="gcp"></span>Signpost 9</p>
     <h3><a href="https://github.com/saverin0/bavaria-wheat-sentinel2-oco2">Winter wheat vegetation indices for Bavaria</a></h3>
-    <p class="lede">How green the winter wheat is in every district of Bavaria. Measured from satellite pictures for each month from March to June in the years 2017 to 2024.</p>
+    <p class="lede">How green was the winter wheat in every district of Bavaria, for each month from March to June in 2017 to 2024? I measured it from satellite pictures. The whole job, 1.13 TB of pictures, ran in 5.5 hours on one graphics card.</p>
+    <h4>Method and numbers</h4>
     <p>Monthly NDVI and NIRv for winter wheat across every district of Bavaria. They come from Sentinel-2
     composites masked with yearly 10 m crop type maps and aggregated with exact partial-pixel zonal
     statistics. The Sentinel-2 half of a two-person MSc capstone.</p>
