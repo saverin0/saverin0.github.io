@@ -5,19 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abhishek Singh</title>
 <meta name="description" content="Machine learning for Earth observation and remote sensing. MSc Data Science, master's thesis at the DLR Earth Observation Center. Berlin, Germany.">
-<!-- The page always opens in the day view. It does not follow the visitor's dark mode, and this line asks browsers not to darken it on their own. -->
-<meta name="color-scheme" content="only light">
+<!-- The page opens in the look the visitor's device asks for, day or night. The small script picks it before anything is drawn. -->
+<meta name="color-scheme" content="light dark">
+<script>
+  document.documentElement.setAttribute('data-theme', window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
 <style>
+  /* page and card of the day view have the colours of the two house walls in the first scene, wall2 and wall in DAY further down */
   :root {
-    --bg: #edf2f6; --card: #ffffff; --ink: #1b2028; --soft: #566070; --rule: #c4ced8; --link: #2458a6; --sign: #e8742a;
+    color-scheme: only light;     /* when a visitor picks the day view, the browser must not darken it on its own */
+    --bg: #d9c6a6; --card: #efe2c9; --ink: #1b2028; --soft: #5a4630; --rule: #b59b74; --link: #1d4583; --sign: #e8742a; --ring: #8f3406;
     --head: "Trebuchet MS", "Lucida Grande", "Segoe UI", sans-serif;
     --body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   }
-  [data-theme="dark"] { --bg: #0e131a; --card: #161d27; --ink: #e6eaee; --soft: #9aa5b3; --rule: #2b3543; --link: #8fb8ee; --sign: #f59a4a; }
+  [data-theme="dark"] { color-scheme: dark; --bg: #0e131a; --card: #161d27; --ink: #e6eaee; --soft: #9aa5b3; --rule: #2b3543; --link: #8fb8ee; --sign: #f59a4a; --ring: #f59a4a; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body); }
   a { color: var(--link); text-underline-offset: 3px; }
-  :focus-visible { outline: 3px solid var(--sign); outline-offset: 2px; }
+  :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
   .skip { position: absolute; left: -999px; top: 0; background: var(--card); padding: 8px 12px; z-index: 30; }
   .skip:focus { left: 8px; top: 8px; }
 
@@ -28,7 +33,9 @@
   .wrap { max-width: 900px; margin: 0 auto; padding: 0 20px; }
   .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; padding: 14px 0 8px; flex-wrap: wrap; }
   h1 { font: 700 2rem/1.1 var(--head); margin: 0 0 2px; }
-  .intro { max-width: 46rem; padding: 0 0 10px; }
+  /* the photo stands left of the name and the intro, on phones left of the name and the buttons */
+  .me { float: left; width: 144px; height: 180px; margin: 18px 24px 10px 0; border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); background: #9aa4ad; object-fit: cover; }
+  .intro { display: flow-root; max-width: 46rem; padding: 0 0 10px; }
   .intro p { margin: 0 0 8px; }
   .intro p:first-child { font-size: 1.12rem; }
   .proj .lede { font-size: 1.05rem; margin: 0 0 8px; }
@@ -45,7 +52,7 @@
   button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
   .hint { color: var(--soft); font-size: .86rem; }
 
-  .posts { padding: 4px 0 6px; }
+  .posts { clear: left; padding: 4px 0 6px; }
   .lead { margin: 0 0 6px; font-size: .95rem; }
   .posts ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; }
   .posts ol li { display: flex; border-bottom: 1px solid var(--rule); }
@@ -69,6 +76,7 @@
   .proj h3 { font: 700 1.3rem/1.25 var(--head); margin: 0 0 8px; }
   .proj h3 a { color: var(--ink); }
   .proj p { margin: 0 0 10px; }
+  .proj .entry { font-size: 1.08rem; margin: 16px 0 4px; }
   .card > p:last-child { margin-bottom: 0; }
   .stats { list-style: none; margin: 10px 0 0; padding: 0; }
   .stats li { padding: 5px 0 5px 12px; border-left: 3px solid var(--sign); font-size: .95rem; margin-bottom: 3px; }
@@ -76,8 +84,38 @@
   ul.plain { list-style: none; padding: 0; margin: 0; }
   ul.plain li { margin: 0 0 8px; }
   figure { margin: 16px 0 0; }
+  figure > a { text-decoration: none; }
   figure img { display: block; width: 100%; height: auto; border: 2px solid var(--ink); background: #fff; }
   figcaption { color: var(--soft); font-size: .85rem; margin-top: 8px; line-height: 1.5; }
+
+  /* moving pictures made of still ones. They lie on top of each other and appear one after the other, each with its label.
+     Visitors who ask their device for less motion get the old still picture and its caption */
+  .loop, .four { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .place { position: relative; display: block; border: 2px solid var(--ink); }
+  .place img { border: 0; }
+  .place img + img { position: absolute; left: 0; top: 0; }
+  .state { position: absolute; left: -2px; bottom: -2px; display: grid; }
+  .state b { grid-area: 1 / 1; padding: 3px 10px 4px; background: var(--ink); color: var(--bg); font: 700 .82rem/1.3 var(--head); letter-spacing: .02em; }
+  .place img + img, .state b + b { opacity: 0; animation: var(--round) step-end infinite; }
+  .steps-3 { --round: 6s; }
+  .steps-3 img:nth-child(2), .steps-3 b:nth-child(2) { animation-name: from-27; }
+  .steps-3 img:nth-child(3), .steps-3 b:nth-child(3) { animation-name: from-54; }
+  .steps-4 { --round: 10s; }
+  .steps-4 .state { position: static; }      /* below the picture, because marks near its lower edge must stay visible */
+  .steps-4 img:nth-child(2), .steps-4 b:nth-child(2) { animation-name: from-25; }
+  .steps-4 img:nth-child(3), .steps-4 b:nth-child(3) { animation-name: from-50; }
+  .steps-4 img:nth-child(4), .steps-4 b:nth-child(4) { animation-name: from-75; }
+  @keyframes from-25 { 0% { opacity: 0; } 25%, 100% { opacity: 1; } }
+  @keyframes from-27 { 0% { opacity: 0; } 27%, 100% { opacity: 1; } }
+  @keyframes from-50 { 0% { opacity: 0; } 50%, 100% { opacity: 1; } }
+  @keyframes from-54 { 0% { opacity: 0; } 54%, 100% { opacity: 1; } }
+  @keyframes from-75 { 0% { opacity: 0; } 75%, 100% { opacity: 1; } }
+  .less-motion { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .loop, .motion { display: none; }
+    img.less-motion { display: block; }
+    span.less-motion { display: inline; }
+  }
 
   footer { border-top: 3px solid var(--ink); padding: 14px 0 50px; color: var(--soft); font-size: .9rem; }
   footer p { margin: 0 0 4px; }
@@ -99,7 +137,10 @@
   @media (max-width: 720px) {
     .posts ol { grid-template-columns: 1fr; }
     h1 { font-size: 1.6rem; }
+    .me { width: 96px; height: 120px; margin: 16px 16px 8px 0; box-shadow: 3px 3px 0 var(--ink); }
+    .intro { clear: left; }
     .card { padding: 13px 13px 15px; box-shadow: 3px 3px 0 var(--ink); }
+    .state b { padding: 2px 6px 3px; font-size: .72rem; }
   }
 </style>
 </head>
@@ -112,6 +153,7 @@
 </div>
 
 <div class="wrap">
+<img class="me" src="images/abhishek-singh.jpg" width="144" height="180" alt="Abhishek Singh">
 <header class="top">
   <div>
     <h1>Abhishek Singh</h1>
@@ -126,7 +168,7 @@
 
 <main>
 <div class="intro">
-  <p>I am Abhishek Singh, an Earth observation and machine learning engineer in Berlin.</p>
+  <p>I am Abhishek Singh, a researcher in Earth observation and machine learning in Berlin.</p>
   <p>I work on how pictures of the Earth from satellites, planes and drones can help solve problems
   in many fields of science. I want this data to make the world better and healthier at a time when
   AI moves fast and people's lives are changing.</p>
@@ -134,7 +176,7 @@
   hard to see. I use a mix of new and conventional tools for this including AI agents.</p>
   <p>One question I keep working on is how labels and models fit together. Labels are the answers a
   model learns from. I make them with statistics, physics and mapping methods.</p>
-  <p>Below are my projects, skills, work experience and education.</p>
+  <p>Below are my projects, skills, work experience and education. You can also read <a href="Abhishek-Singh-CV.pdf">my CV as a PDF</a>.</p>
 </div>
 
 <nav class="posts" aria-label="On this page">
@@ -152,8 +194,8 @@
   </ol>
   <ul class="more">
     <li><a href="#thesis">Master's thesis</a></li>
-    <li><a href="#work">How I work</a></li>
-    <li><a href="#cv">Skills, open source, experience, education</a></li>
+    <li><a href="#hackathons">Hackathons and other work</a></li>
+    <li><a href="#cv">Skills, open source, experience, education, CV</a></li>
     <li><a href="#contact">Contact</a></li>
   </ul>
 </nav>
@@ -319,11 +361,17 @@
     </ul>
     <figure>
       <a href="https://github.com/saverin0/Change-Detection-Using-Dinov3/blob/main/05_levir_cd_bitemporal.ipynb">
-        <img src="images/dinov3-levir.jpg" width="1300" height="658" loading="lazy"
+        <span class="loop steps-3" role="img" aria-label="Two LEVIR-CD test pairs side by side. Each changes from the before image to the after image to the prediction coloured green for true positives, red for false positives and blue for missed change.">
+          <span class="place"><img src="images/dinov3-1-before.png" width="298" height="298" loading="lazy" alt=""><img src="images/dinov3-1-after.png" width="298" height="298" loading="lazy" alt=""><img src="images/dinov3-1-found.png" width="298" height="298" loading="lazy" alt="">
+            <span class="state"><b>before</b><b>after</b><b>found change</b></span></span>
+          <span class="place"><img src="images/dinov3-2-before.png" width="298" height="298" loading="lazy" alt=""><img src="images/dinov3-2-after.png" width="298" height="298" loading="lazy" alt=""><img src="images/dinov3-2-found.png" width="298" height="298" loading="lazy" alt=""></span>
+        </span>
+        <img class="less-motion" src="images/dinov3-levir.jpg" width="1300" height="658" loading="lazy"
              alt="Two LEVIR-CD test pairs in four columns, the before image, the after image, the ground truth change mask, and the prediction coloured green for true positives, red for false positives and blue for missed change.">
       </a>
-      <figcaption>Two LEVIR-CD test pairs. From left to right are before, after, the ground truth change mask and the
-      difference head&rsquo;s prediction. Green is correct, red a false alarm and blue missed change.
+      <figcaption>Two LEVIR-CD test pairs. <span class="motion">Each one goes from before to after to the
+      difference head&rsquo;s prediction.</span><span class="less-motion">From left to right are before, after, the ground truth change mask and the
+      difference head&rsquo;s prediction.</span> Green is correct, red a false alarm and blue missed change.
       <a href="https://github.com/saverin0/Change-Detection-Using-Dinov3/blob/main/05_levir_cd_bitemporal.ipynb">Notebook</a>.</figcaption>
     </figure>
   </div></article>
@@ -342,7 +390,13 @@
     </ul>
     <figure>
       <a href="https://github.com/saverin0/owl-caribou-overhead">
-        <img src="images/owl-missed-in-clear-view.jpg" width="1564" height="856" loading="lazy"
+        <span class="loop steps-4" role="img" aria-label="Eight aerial survey patches where the best detector missed the most caribou in clear view. Found animals are green, misses orange circles, false alarms pink crosses, the dashed line is the border band.">
+          <span class="place"><img src="images/caribou-1.jpg" width="640" height="640" loading="lazy" alt=""><img src="images/caribou-3.jpg" width="640" height="640" loading="lazy" alt=""><img src="images/caribou-5.jpg" width="640" height="640" loading="lazy" alt=""><img src="images/caribou-7.jpg" width="640" height="640" loading="lazy" alt="">
+            <span class="state"><b>17 animals, 5 missed</b><b>19 animals, 3 missed</b><b>51 animals, 3 missed</b><b>2 animals, 2 missed</b></span></span>
+          <span class="place"><img src="images/caribou-2.jpg" width="640" height="640" loading="lazy" alt=""><img src="images/caribou-4.jpg" width="640" height="640" loading="lazy" alt=""><img src="images/caribou-6.jpg" width="640" height="640" loading="lazy" alt=""><img src="images/caribou-8.jpg" width="640" height="640" loading="lazy" alt="">
+            <span class="state"><b>21 animals, 3 missed</b><b>57 animals, 4 missed</b><b>17 animals, 3 missed</b><b>46 animals, 3 missed</b></span></span>
+        </span>
+        <img class="less-motion" src="images/owl-missed-in-clear-view.jpg" width="1564" height="856" loading="lazy"
              alt="Eight aerial survey patches where the best detector missed the most caribou in clear view. Found animals are green, misses orange circles, false alarms pink crosses, the dashed line is the border band.">
       </a>
       <figcaption>The eight patches where the best model missed the most animals in clear view. Found animals are
@@ -366,11 +420,15 @@
     </ul>
     <figure>
       <a href="https://github.com/saverin0/bavaria-wheat-sentinel2-oco2/blob/main/notebooks/02_wheat_ndvi_nirv_pipeline.ipynb">
-        <img src="images/bavaria-ndvi.jpg" width="1400" height="659" loading="lazy"
-             alt="Line chart of winter wheat NDVI for March to June, one line per year from 2017 to 2024, peaking in May.">
+        <img class="motion" src="images/bavaria-ndvi-map.gif" width="900" height="560" loading="lazy"
+             alt="Map of the 96 districts of Bavaria coloured by winter wheat NDVI, month by month from March 2017 to June 2024, beside a chart with one line per year.">
+        <img class="less-motion" src="images/bavaria-ndvi.jpg" width="1400" height="659" loading="lazy"
+             alt="Line chart of winter wheat NDVI for March to June, one line per year from 2017 to 2024. Six years peak in May, 2020 and 2021 in June.">
       </a>
-      <figcaption>Winter wheat NDVI across Bavaria from March to June with one line per year from 2017 to
-      2024 and error bars over the 96 districts. Every year peaks in May.
+      <figcaption><span class="motion">Winter wheat NDVI in the 96 districts of Bavaria from March to June, year after year from 2017 to
+      2024. The lines are the averages of the districts.</span><span class="less-motion">Winter wheat NDVI across Bavaria from March to June with one line per year from 2017 to
+      2024 and error bars over the 96 districts.</span> Six of the eight years peak in May, 2020 and 2021 in June.
+      District borders &copy; EuroGeographics.
       <a href="https://github.com/saverin0/bavaria-wheat-sentinel2-oco2/blob/main/notebooks/02_wheat_ndvi_nirv_pipeline.ipynb">Notebook</a>.</figcaption>
     </figure>
   </div></article>
@@ -381,17 +439,34 @@
   <h2>Master's thesis</h2>
   <p>My thesis at the <b>DLR Earth Observation Center</b> in Oberpfaffenhofen was about finding
   greenhouses and fields covered with plastic in southern Germany. It used air photos where one
-  pixel is 20 cm. Nobody drew labels by hand for the training. The labels came from the crop reports
-  that farmers file with the EU for each field and were checked against the photos.</p>
+  pixel is 20 cm.</p>
+  <figure>
+    <div class="four">
+      <span class="place"><img src="images/thesis-film.jpg" width="500" height="500" loading="lazy" alt="Air photo of a field with long strips of clear film beside a green field."><span class="state"><b>film in strips</b></span></span>
+      <span class="place"><img src="images/thesis-black-film.jpg" width="500" height="500" loading="lazy" alt="Air photo of a field with rows of black film, cut by grass paths."><span class="state"><b>black film in rows</b></span></span>
+      <span class="place"><img src="images/thesis-tunnels.jpg" width="500" height="500" loading="lazy" alt="Air photo of long walk-in tunnels made of film, side by side."><span class="state"><b>walk-in tunnels</b></span></span>
+      <span class="place"><img src="images/thesis-greenhouses.jpg" width="1000" height="1000" loading="lazy" alt="Air photo of six long greenhouses beside a farm and a pond."><span class="state"><b>greenhouses</b></span></span>
+    </div>
+    <figcaption>What such places look like from the air. These four are in Lower Saxony, also with 20 cm pixels.
+    Quelle &ndash; Auszug aus den Geodaten des Landesamtes f&uuml;r Geoinformation und Landesvermessung Niedersachsen, &copy;2026,
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, Daten ge&auml;ndert.</figcaption>
+  </figure>
   </div></article>
 
-  <article class="proj" id="work"><div class="card">
-  <h2>How I work</h2>
-  <p>Most of my projects take their labels from registers or test sets that were made for something
-  else. Then I deal with the mistakes those labels carry. One thing has come back in every project
-  so far. Better data helps more than a bigger model once the model is big enough. I measure both
-  instead of guessing. My work runs in numbered steps with fixed software versions so that someone
-  else can run it again. I test on places and conditions the model has never seen.</p>
+  <article class="proj" id="hackathons"><div class="card">
+  <h2>Hackathons and other work</h2>
+  <h3 class="entry"><a href="https://github.com/saverin0/quorum-claw-submission">An agent for the NVIDIA Live Agent Gauntlet</a></h3>
+  <p>An AI agent that solves timed puzzles without help. It asks two language models at the same time and hands in
+  an answer when both agree or one is very sure. One model also writes a small program and the agent runs it in a
+  locked box. That helps with hard puzzles. Built for the NVIDIA Live Agent Gauntlet in November 2026.</p>
+  <h3 class="entry"><a href="https://github.com/saverin0/land-cover-from-coordinates">Land cover from coordinates alone</a></h3>
+  <p>A model gets only the longitude and latitude of a place and says what covers the land there. A model that sees
+  satellite data teaches a small one that sees only coordinates. Built in a team of two at the Neural Earth Fields
+  hackathon at the University of Bonn on 7 and 8 December 2026.</p>
+  <h3 class="entry"><a href="https://github.com/saverin0/cdse-stac-client">A client that finds Sentinel-2 scenes for a field</a></h3>
+  <p>A small program that asks the Copernicus catalogue which Sentinel-2 pictures exist for one field. It keeps every
+  answer in a log and loads the scenes into a checked database table. Loading the same data twice changes nothing.
+  Written as a take-home assignment. After the set-up one Docker command does the whole run.</p>
   </div></article>
 
   <article class="proj" id="cv"><div class="card">
@@ -407,17 +482,21 @@
 <!--CV:start-->
   <h2>Experience</h2>
   <ul class="plain">
-    <li><b>Student Assistant, Robotics and Perception</b>, TU Berlin, 2025&ndash;2026. Onboard image capture and
-    control components in Python for REINCARNATE, a Horizon Europe consortium project.</li>
+    <li><b>Student Assistant</b>, TU Berlin, 2025&ndash;2026. Tested in Python whether a wall-climbing inspection
+    robot could be built, as part of the Horizon Europe project REINCARNATE.</li>
     <li><b>Test Engineer</b>, Infosys, India, 2021&ndash;2024. Automated test pipelines in Java and JavaScript
     with Selenium and TestNG, and data validation in SQL.</li>
   </ul>
   <h2>Education</h2>
   <ul class="plain">
     <li><b>M.Sc. Data Science</b>, University of Europe for Applied Sciences, Potsdam, 2024&ndash;2026.</li>
-    <li><b>B.Eng. Electronics and Communication Engineering</b>, Jaypee Institute of Information
+    <li><b>B.Tech. Electronics and Communication Engineering</b>, Jaypee Institute of Information
     Technology, India, 2016&ndash;2020.</li>
   </ul>
+  <h2>Languages</h2>
+  <p>Hindi (native), English (C1) and German (A1).</p>
+  <h2>CV</h2>
+  <p><a href="Abhishek-Singh-CV.pdf">My CV as a PDF</a>, one page.</p>
 <!--CV:end-->
   </div></article>
 
@@ -466,7 +545,7 @@
   }
   function toggleTheme() {
     var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', t);     /* for this visit only, the next visit starts in the day view again */
+    root.setAttribute('data-theme', t);     /* for this visit only, the next visit follows the device setting again */
     showTheme();
   }
   function togglePlain() {
@@ -524,7 +603,7 @@
 
   /* ---------- the pixel world, drawn by hand on one small 2D canvas ---------- */
   var stage = $('stage'), cv = $('world'), c = cv.getContext('2d'), over = $('over'), flownBox = $('flown');
-  var SECTIONS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'thesis', 'work', 'cv', 'contact'];
+  var SECTIONS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8', 'p9', 'thesis', 'hackathons', 'cv', 'contact'];
   var LH = 72, G = 54, ZW = 240, NZ = SECTIONS.length + 1, WORLD = ZW * NZ, LW = 320, cam = 0, satX = 30, u = 0, flown = 0, lastSat = 30, queued = false;
   var DAY = {
     sky1: '#9fd3ee', sky2: '#c2e4f4', sky3: '#e2f2f8', sun: '#fff3b0', far: '#8eb0c5', mid: '#6f9aa0',
@@ -610,7 +689,8 @@
   /* each scene is 240 wide, x is its left edge on screen, the signpost stands at x + 26 */
   var ZONES = [
     { name: 'Start, Berlin', ground: ['grass', 'soil'], tufts: true, draw: function (x) {
-      text('ABHISHEK', x + 48, 5, 2, 'ink'); text('SINGH', x + 156, 5, 2, 'ink');
+      if (LW < 248) { text('ABHISHEK', x + 48, 3, 2, 'ink'); text('SINGH', x + 48, 19, 2, 'ink'); }      /* phone and tablet, the name needs two lines */
+      else { text('ABHISHEK', x + 48, 5, 2, 'ink'); text('SINGH', x + 156, 5, 2, 'ink'); }
       R(x + 229, G - 30, 1, 30, 'steel'); R(x + 227, G - 22, 5, 5, 'dish'); R(x + 228, G - 23, 3, 7, 'dish'); R(x + 229, G - 34, 1, 4, 'red');
       R(x + 160, G - 12, 14, 12, 'wall2'); R(x + 176, G - 18, 12, 18, 'wall'); R(x + 190, G - 9, 16, 9, 'wall2');
       for (var i = 0; i < 4; i++) R(x + 178 + (i % 2) * 5, G - 15 + (i >> 1) * 6, 2, 3, 'win');
@@ -683,7 +763,7 @@
         R(gx + 1, G - 5, 14, 5, 'white'); R(gx + 3, G - 6, 10, 1, 'white'); R(gx + 2, G - 1, 12, 1, 'iceSh');
       }
     } },
-    { name: 'How I work, a pipeline in numbered stages', ground: ['steel', 'road'], draw: function (x) {
+    { name: 'Hackathons, a pipeline in numbered stages', ground: ['steel', 'road'], draw: function (x) {
       var i, bx;
       for (i = 0; i < 4; i++) {
         bx = x + 52 + i * 44;
@@ -706,7 +786,8 @@
     if (!LW || document.hidden || root.getAttribute('data-plain') === '1') return;
     var sx, z, zx, i, h, zone;
     R(0, 0, LW, 20, 'sky1'); R(0, 20, LW, 16, 'sky2'); R(0, 36, LW, G - 36, 'sky3');
-    R(LW - 30, 8, 6, 6, 'sun'); R(LW - 31, 9, 8, 4, 'sun'); R(LW - 29, 7, 4, 8, 'sun');
+    var sun = Math.max(LW - 30, 146);      /* never behind the name, which ends at 142 on a narrow screen */
+    R(sun, 8, 6, 6, 'sun'); R(sun - 1, 9, 8, 4, 'sun'); R(sun + 1, 7, 4, 8, 'sun');
     if (pal === NIGHT) for (i = 0; i < 18; i++) R(((i * 97 + 13 - cam * 0.03) % LW + LW) % LW, 2 + (i * 37) % 30, 1, 1, 'star');   /* a few stars, very far away */
     for (sx = 0; sx < LW; sx++) { h = far(sx + cam * 0.25); R(sx, G - h, 1, h, 'far'); }
     for (sx = 0; sx < LW; sx++) { h = mid(sx + cam * 0.55); R(sx, G - h, 1, h, 'mid'); }
